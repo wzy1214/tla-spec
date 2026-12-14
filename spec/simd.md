@@ -683,7 +683,7 @@ def example(a_ub):
 
 ## tla.simd.vcvt
 
-签名：`tla.simd.vcvt(src, target_dtype, mask=None, round=tla.simd.ROUND.R, sat=True, part=tla.simd.PART.EVEN, mode=tla.simd.MODE.ZEROING)`
+签名：`tla.simd.vcvt(src, target_dtype, mask=None, round=tla.simd.ROUND.R, sat=True, part=tla.simd.PART.EVEN)`
 
 返回：转换后的 tla.vector；8 位、16 位、32 位结果分别包含 256、128、64 个元素。
 
@@ -697,7 +697,6 @@ def example(a_ub):
 | `round` | 舍入方式 | 编译期 tla.simd.ROUND 枚举 | 按源、目标类型查阅 [round 支持表](#api-tla-simd-vcvt-round) | 各模式含义见 [round 语义表](#api-tla-simd-vcvt-round-modes)；ROUND.O 仅适用于本表的 float32 → float16。 | ROUND.R |
 | `sat` | 是否启用饱和转换 | 编译期 bool | False / True | True 将超出范围的有限值限制在目标类型范围内；仅对下表标注 sat 的转换生效。 | True |
 | `part` | 选择偶数或奇数位置 | 编译期 tla.simd.PART 枚举 | PART.EVEN / PART.ODD | 仅对下表标注 part 的转换生效。 | PART.EVEN |
-| `mode` | 未写入位置的处理方式 | 编译期 tla.simd.MODE 枚举 | MODE.ZEROING / MODE.MERGING | ZEROING：未写入位置填 0；MERGING：保留目标向量对应位置的原值，目标须已初始化。 | MODE.ZEROING |
 
 支持的类型对如下；未列出的组合不支持，未生效的参数保持默认值。
 
@@ -761,7 +760,7 @@ O 的“奇”指保留尾数的最低有效位为 1，不是“取最近值，�
 
 uint8 ↔ float16 的元素位置仍待确认；FP8、64 位转换暂不列入支持范围，见 [SIMD-023](../tracking/simd.md#simd-023)。
 
-float16 → float32 时，EVEN / ODD 分别读取源的偶数 / 奇数位置；float32 → float16 时，分别写入结果的偶数 / 奇数位置。mask 对应源元素，未写入的结果位置按 mode 处理。
+float16 → float32 时，EVEN / ODD 分别读取源的偶数或奇数位置。float32 → float16 时，EVEN / ODD 分别写入结果的偶数或奇数位置。这两种转换按源元素的 mask 选择参与转换的位置，未写入的结果位置填 0。
 
 浮点转整数先舍入，再按 sat 决定是否饱和；sat=False 不保证溢出回绕。浮点特殊值按目标指令处理，整数转浮点和浮点缩窄可能丢失精度。
 
